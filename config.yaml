@@ -1,0 +1,86 @@
+# Neural Architecture Search Configuration
+# ==========================================
+
+search:
+  strategy: "darts"          # darts | evolutionary | random | bayesian
+  epochs: 50                 # search epochs
+  seed: 42
+
+dataset:
+  name: "cifar10"            # cifar10 | cifar100
+  root: "./data"
+  batch_size: 64
+  num_workers: 4
+  cutout_length: 16
+  auto_augment: true
+
+search_space:
+  type: "cell"               # cell | macro
+  num_cells: 8
+  num_nodes: 4               # intermediate nodes per cell
+  init_channels: 16
+  stem_multiplier: 3
+  operations:
+    - "sep_conv_3x3"
+    - "sep_conv_5x5"
+    - "dil_conv_3x3"
+    - "dil_conv_5x5"
+    - "max_pool_3x3"
+    - "avg_pool_3x3"
+    - "skip_connect"
+    - "none"
+
+darts:
+  arch_learning_rate: 3.0e-4
+  arch_weight_decay: 1.0e-3
+  weight_learning_rate: 0.025
+  weight_momentum: 0.9
+  weight_decay: 3.0e-4
+  grad_clip: 5.0
+  unrolled: false            # second-order approximation
+
+evolutionary:
+  population_size: 50
+  num_generations: 100
+  tournament_size: 5
+  crossover_rate: 0.9
+  mutation_rate: 0.1
+  elite_count: 5
+
+bayesian:
+  num_iterations: 100
+  initial_random: 20
+  acquisition: "ei"          # ei (Expected Improvement) | ucb | pi
+  kernel: "rbf"              # rbf | matern
+  ucb_kappa: 2.576
+  xi: 0.01
+
+evaluation:
+  epochs: 600
+  batch_size: 96
+  learning_rate: 0.025
+  momentum: 0.9
+  weight_decay: 3.0e-4
+  drop_path_prob: 0.2
+  auxiliary_weight: 0.4
+  grad_clip: 5.0
+  scheduler: "cosine"
+
+predictors:
+  zero_cost:
+    - "synflow"
+    - "naswot"
+    - "jacob_cov"
+  early_stopping:
+    patience: 10
+    min_epochs: 20
+    extrapolation_window: 5
+
+visualization:
+  output_dir: "./results"
+  format: "html"             # html | png | svg
+  dpi: 150
+
+logging:
+  level: "INFO"
+  file: "./results/search.log"
